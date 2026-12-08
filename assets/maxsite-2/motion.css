@@ -182,7 +182,11 @@
 .mx-paused,.mx-paused *,.mx-paused *::before,.mx-paused *::after{animation-play-state:paused!important}
 
 @media (max-width:980px){.mx-scene-wrap{height:430px}.mx-scene{transform:scale(.7);transform-origin:top center}}
-@media (max-width:760px){.mx-blob-a{width:420px;height:420px}.mx-blob-b{display:none}.mx-grid{animation:none}}
+@media (max-width:760px){
+ .mx-blob-a{width:420px;height:420px;animation:none}
+ .mx-blob-b{display:none}
+ .mx-grid,.mx-hero-copy .mx-fu{animation:none}
+}
 @media (max-width:560px){.mx-scene-wrap{height:340px}.mx-scene{transform:scale(.58)}}
 @media (max-width:400px){.mx-scene-wrap{height:300px}.mx-scene{transform:scale(.52)}}
 @media (prefers-reduced-motion:reduce){

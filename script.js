@@ -400,7 +400,6 @@ const buildLeadPayload = (form) => {
     source: "MAX SITE",
     pageTitle: document.title,
     pageUrl: sanitizedUrl(window.location.href),
-    requestId: form.dataset.requestId,
     website: getFormValue(form, "website"),
     formStartedAt: Number(form.dataset.formStartedAt || 0),
     fields,
@@ -538,8 +537,15 @@ document.querySelectorAll(".lead-form, .compact-form").forEach((form) => {
   const formType = form.classList.contains("compact-form") ? "compact" : "main";
   const contactField = form.elements.phone;
   const businessField = form.elements.business;
+  const button = form.querySelector('button[type="submit"], button:not([type])');
+  const defaultText = button?.textContent || "Отримати консультацію";
+  let submittedLeadKey = "";
   if (businessField instanceof HTMLInputElement && businessField.type !== "hidden") businessField.maxLength = 160;
-  contactField?.addEventListener("input", () => contactField.setCustomValidity(""));
+  if (contactField instanceof HTMLInputElement) {
+    contactField.inputMode = "text";
+    if (contactField.placeholder === "Телефон") contactField.placeholder = "Телефон або @username";
+    contactField.addEventListener("input", () => contactField.setCustomValidity(""));
+  }
 
   const statusElement = document.createElement("p");
   statusElement.className = "form-status";
@@ -633,10 +639,14 @@ document.querySelectorAll(".lead-form, .compact-form").forEach((form) => {
       return;
     }
 
-    const button = form.querySelector("button");
-    const defaultText = button?.textContent || "Отримати консультацію";
-    form.dataset.requestId ||= crypto.randomUUID();
     const payload = buildLeadPayload(form);
+    // The Worker accepts the same request ID only for the same lead fields and page.
+    const leadKey = JSON.stringify({ fields: payload.fields, pageUrl: payload.pageUrl });
+    if (leadKey !== submittedLeadKey || !form.dataset.requestId) {
+      form.dataset.requestId = crypto.randomUUID();
+      submittedLeadKey = leadKey;
+    }
+    payload.requestId = form.dataset.requestId;
     form.dataset.submitting = "true";
     form.dataset.leadSuccessTracked = "false";
 
@@ -681,6 +691,7 @@ document.querySelectorAll(".lead-form, .compact-form").forEach((form) => {
         setFormStatus(statusElement, "Дякуємо! Заявку успішно відправлено.", "success");
         form.reset();
         delete form.dataset.requestId;
+        setTimeout(() => setButtonState(button, defaultText, false), 2600);
       }
     } catch (error) {
       console.error(error);
@@ -696,16 +707,12 @@ document.querySelectorAll(".lead-form, .compact-form").forEach((form) => {
     }
     form.dataset.submitting = "false";
 
-    setTimeout(() => {
-      setButtonState(button, defaultText, false);
-    }, 2600);
   });
 
   // The redesigned homepage starts with this button disabled so a missing
   // handler cannot fall back to a browser GET containing the lead's details.
   // Enable it only after the real submit handler is attached.
   if (form.id === "leadForm") {
-    const submitButton = form.querySelector('button[type="submit"]');
-    if (submitButton) submitButton.disabled = false;
+    if (button) button.disabled = false;
   }
 });
