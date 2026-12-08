@@ -249,6 +249,31 @@ for(const failure of ['HTTP 500','missing acknowledgement']){
   });
 }
 
+test('a corrected contact after a lost acknowledgement submits as a new lead',async({page,baseURL})=>{
+  localOnly(baseURL);
+  const requests=[];
+  await page.route(endpoint,async route=>{
+    const payload=route.request().postDataJSON();
+    requests.push(payload);
+    const status=requests.length===1?502:payload.requestId===requests[0].requestId?409:200;
+    const body=status===200?{ok:true,lead_id:payload.requestId}:{ok:false};
+    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
+  });
+  await page.goto(projectPath);
+  await fillLead(page);
+  const submit=page.locator('#leadForm button[type=submit]');
+  const status=page.locator('#leadForm .form-status');
+  await submit.click();
+  await expect(status).toHaveAttribute('data-state','error');
+  await page.locator('#lead-phone').fill('@corrected_qa_contact');
+  await submit.click();
+  await expect(status).toHaveAttribute('data-state','success');
+  expect(requests).toHaveLength(2);
+  expect(requests[1].requestId).not.toBe(requests[0].requestId);
+  expect(requests[1].fields.phone).toBe('@corrected_qa_contact');
+  expect((await events(page)).filter(event=>event.name==='generate_lead')).toHaveLength(1);
+});
+
 for(const [label,selector] of [['header','.request-button'],['hero','.cro-hero .hero-buttons .btn:first-child']]){
   test(`paid landing ${label} opens the short form with website context and supports Back`,async({page,isMobile})=>{
     test.skip(label==='header'&&isMobile,'Desktop header quote action is hidden on mobile.');

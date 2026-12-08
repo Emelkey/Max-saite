@@ -221,7 +221,7 @@
       },
       "approvedConversionContentDate": "2026-11-18",
       "approvedConversionSha256": "69c2f62430d56b4a05c83356a3b799a84ebf7352453ef624d6f8a47048c7c3a4",
-      "roundedContentSha256": "f450c087dcca380f134ae9a81079b37ca70f5c7e25157040d0de397ba4be56dc"
+      "roundedContentSha256": "d85cbf9537e2e3803cf0b151c22cd1f99a2f3f03eecdb59db983f8629bb1ceb5"
     },
     {
       "path": "kalkulyator-vartosti-saytu/index.html",
@@ -254,7 +254,7 @@
         "21 750": 2,
         "25 725": 1
       },
-      "roundedContentSha256": "ad77a35d6b68251831b4cb5e4ffe9e0e253dc455a0f30753fd331ba8797403b4"
+      "roundedContentSha256": "316539beaae226da7977fb556e78fe4f1451c6c41d9a56d5bb5fcc36c88b53b7"
     },
     {
       "path": "mista/stvorennya-sajtiv-chernihiv/index.html",
