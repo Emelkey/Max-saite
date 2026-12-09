@@ -372,6 +372,10 @@ textarea {
   font-size: clamp(38px, 6vw, 68px);
 }
 
+.article-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .seo-hero-card {
   display: grid;
   align-content: center;
