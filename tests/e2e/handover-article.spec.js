@@ -18,6 +18,11 @@ test.beforeEach(async({page,baseURL})=>{
   await page.addInitScript(()=>localStorage.setItem('max_site_consent_v1',JSON.stringify({choice:'necessary',timestamp:Date.now()})));
 });
 
+test.afterEach(async ({context}) => {
+  // Let pending asset requests finish before Playwright disposes the test context.
+  await context.unrouteAll({behavior:'wait'});
+});
+
 test('handover guide has a usable register, safe CTA and back navigation',async({page,isMobile},testInfo)=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const response=await page.goto(route+'?maxsite_qa=1');
@@ -31,6 +36,7 @@ test('handover guide has a usable register, safe CTA and back navigation',async(
   await testInfo.attach('handover-register',{body:await captureScreenshot(page),contentType:'image/png'});
   await page.locator('#cta a.btn').click();
   await expect(page).toHaveURL(/\/obgovoryty-proiekt\/\?format=website$/);
+  await page.waitForLoadState('load');
   await page.goBack();await expect(page.locator('h1')).toContainText('Передача сайту');
   if(isMobile){const toggle=page.locator('.nav-toggle');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','false');}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

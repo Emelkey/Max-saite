@@ -18,6 +18,11 @@ test.beforeEach(async({page,baseURL})=>{
   await page.addInitScript(()=>localStorage.setItem('max_site_consent_v1',JSON.stringify({choice:'necessary',timestamp:Date.now()})));
 });
 
+test.afterEach(async ({context}) => {
+  // Let pending asset requests finish before Playwright disposes the test context.
+  await context.unrouteAll({behavior:'wait'});
+});
+
 test('catalog decision guide renders and supports read-only navigation',async({page,isMobile},testInfo)=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const response=await page.goto(route+'?maxsite_qa=1');
@@ -37,8 +42,10 @@ test('catalog decision guide renders and supports read-only navigation',async({p
   await testInfo.attach('catalog-article-next-steps',{body:await captureScreenshot(page, ),contentType:'image/png'});
   await page.locator('.article-body a[href="/kalkulyator-vartosti-saytu/"]').click();
   await expect(page).toHaveURL(/\/kalkulyator-vartosti-saytu\/$/);
+  await page.waitForLoadState('load');
   await page.goBack();await expect(page.locator('h1')).toContainText('Сайт-каталог');
   await page.locator('#cta a.btn').click();await expect(page).toHaveURL(/\/stvorennya-internet-mahazynu\/$/);
+  await page.waitForLoadState('load');
   await page.goBack();
   if(isMobile){
     const toggle=page.locator('.nav-toggle');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
