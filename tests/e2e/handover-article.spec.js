@@ -36,6 +36,7 @@ test('handover guide has a usable register, safe CTA and back navigation',async(
   await testInfo.attach('handover-register',{body:await captureScreenshot(page),contentType:'image/png'});
   await page.locator('#cta a.btn').click();
   await expect(page).toHaveURL(/\/obgovoryty-proiekt\/\?format=website$/);
+  await page.waitForLoadState('load');
   await page.goBack();await expect(page.locator('h1')).toContainText('Передача сайту');
   if(isMobile){const toggle=page.locator('.nav-toggle');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','false');}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
