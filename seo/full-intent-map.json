@@ -2558,6 +2558,36 @@
       "queryBasis": "editorial assignment; not search-volume evidence",
       "priority": "P2",
       "observedQueries": []
+    },
+    {
+      "url": "/blog/yak-pereviryty-dostavku-zayavok-z-sajtu/",
+      "cluster": "blog-yak-pereviryty-dostavku-zayavok-z-sajtu",
+      "primary": "як перевірити доставку заявок із сайту",
+      "secondary": [
+        "тест форми заявки перед запуском",
+        "як перевірити надходження заявки з сайту"
+      ],
+      "intent": "Практичний тест форми, підтвердження доставки та події аналітики перед запуском",
+      "searchIntent": "informational",
+      "contentType": "article",
+      "queryBasis": "editorial assignment; not search-volume evidence",
+      "priority": "P2",
+      "observedQueries": []
+    },
+    {
+      "url": "/blog/sayt-dlya-kilkokh-mist/",
+      "cluster": "blog-sayt-dlya-kilkokh-mist",
+      "primary": "сайт для кількох міст",
+      "secondary": [
+        "окремі сторінки міст на сайті послуг",
+        "структура сайту для кількох міст"
+      ],
+      "intent": "Вибір між загальною сторінкою з географією обслуговування та окремими локальними сторінками",
+      "searchIntent": "informational",
+      "contentType": "article",
+      "queryBasis": "editorial assignment; not search-volume evidence",
+      "priority": "P2",
+      "observedQueries": []
     }
   ]
 }
