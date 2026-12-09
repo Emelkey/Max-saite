@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('../helpers/read-only-routing');
 
 test.use({serviceWorkers:'block'});
 const projectPath='/obgovoryty-proiekt/';
@@ -20,20 +20,7 @@ async function fillLead(page){
   await page.locator('#lead-consent').check();
 }
 
-test.beforeEach(async({page,baseURL})=>{
-  const origin=new URL(baseURL).origin;
-  // All external traffic is blocked at the context boundary. Individual tests
-  // may fulfill the lead endpoint locally, but none can submit a real lead.
-  await page.context().route('**/*',async route=>{
-    const request=route.request(),url=new URL(request.url());
-    if(url.origin===origin&&['GET','HEAD'].includes(request.method())){
-      const response=await route.fetch({maxRedirects:0});
-      if(response.status()>=300&&response.status()<400)return route.abort();
-      return route.fulfill({response});
-    }
-    if(url.origin==='https://www.googletagmanager.com')return route.fulfill({status:200,contentType:'application/javascript',body:''});
-    return route.abort();
-  });
+test.beforeEach(async({page})=>{
   await page.addInitScript(()=>{
     if(!localStorage.getItem('max_site_consent_v1'))localStorage.setItem('max_site_consent_v1',JSON.stringify({choice:'necessary',timestamp:Date.now()}));
   });

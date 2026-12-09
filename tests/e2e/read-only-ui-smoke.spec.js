@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('../helpers/read-only-routing');
 test.use({serviceWorkers:'block'});
 
 // A touch press can keep :active for a frame or two after the tap gesture;
@@ -9,21 +9,7 @@ const settle=async locator=>{await expect.poll(()=>locator.evaluate(el=>el.match
 });};
 const activate=(locator,isMobile)=>isMobile?locator.tap():locator.click();
 
-test.beforeEach(async({page,baseURL})=>{
-  const origin=new URL(baseURL).origin;
-  // Install the boundary before navigation. Only same-site GET/HEAD requests
-  // are allowed; no production leads, analytics collection, or ad clicks.
-  await page.context().route('**/*',async route=>{
-    const request=route.request(),url=new URL(request.url());
-    if(url.origin===origin&&['GET','HEAD'].includes(request.method())){
-      // Do not let an otherwise allowed URL redirect outside this boundary.
-      const response=await route.fetch({maxRedirects:0});
-      if(response.status()>=300&&response.status()<400)return route.abort();
-      return route.fulfill({response});
-    }
-    if(url.origin==='https://www.googletagmanager.com')return route.fulfill({status:200,contentType:'application/javascript',body:''});
-    return route.abort();
-  });
+test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('max_site_consent_v1',JSON.stringify({choice:'necessary',timestamp:Date.now()})));
 });
 

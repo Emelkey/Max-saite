@@ -1,26 +1,10 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('../helpers/read-only-routing');
 const {captureScreenshot}=require('../helpers/capture-screenshot');
 test.use({serviceWorkers:'block'});
 const route='/blog/peredacha-saytu-vlasnyku-dostupy-kod-domen/';
 
-test.beforeEach(async({page,baseURL})=>{
-  const origin=new URL(baseURL).origin;
-  await page.context().route('**/*',async route=>{
-    const req=route.request(),url=new URL(req.url());
-    if(url.origin===origin&&['GET','HEAD'].includes(req.method())){
-      const response=await route.fetch({maxRedirects:0});
-      if(response.status()>=300&&response.status()<400)return route.abort();
-      return route.fulfill({response});
-    }
-    if(url.origin==='https://www.googletagmanager.com')return route.fulfill({status:200,contentType:'application/javascript',body:''});
-    return route.abort();
-  });
+test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('max_site_consent_v1',JSON.stringify({choice:'necessary',timestamp:Date.now()})));
-});
-
-test.afterEach(async ({context}) => {
-  // Let pending asset requests finish before Playwright disposes the test context.
-  await context.unrouteAll({behavior:'wait'});
 });
 
 test('handover guide has a usable register, safe CTA and back navigation',async({page,isMobile},testInfo)=>{
