@@ -18,6 +18,11 @@ test.beforeEach(async({page,baseURL})=>{
   await page.addInitScript(()=>localStorage.setItem('max_site_consent_v1',JSON.stringify({choice:'necessary',timestamp:Date.now()})));
 });
 
+test.afterEach(async ({context}) => {
+  // Let pending asset requests finish before Playwright disposes the test context.
+  await context.unrouteAll({behavior:'wait'});
+});
+
 test('handover guide has a usable register, safe CTA and back navigation',async({page,isMobile},testInfo)=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const response=await page.goto(route+'?maxsite_qa=1');
